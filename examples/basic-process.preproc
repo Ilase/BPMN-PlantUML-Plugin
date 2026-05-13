@@ -8,16 +8,21 @@ skinparam defaultTextAlignment center
 skinparam ArrowColor #475569
 skinparam ArrowFontColor #334155
 skinparam ArrowThickness 1
-skinparam RectangleFontColor #0f172a
-skinparam RectangleBorderColor #0f172a
-skinparam RectangleBackgroundColor #ffffff
-skinparam DiamondFontColor #0f172a
-skinparam DiamondBorderColor #0f172a
-skinparam DiamondBackgroundColor #ffffff
-skinparam CircleFontColor #0f172a
-skinparam CircleBorderColor #0f172a
-skinparam CircleBackgroundColor #ffffff
-
+skinparam ranksep 0
+skinparam nodesep 10
+top to bottom direction
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam packageBorderColor #64748b
+skinparam packageBackgroundColor #f8fafc
+skinparam rectangleBorderColor #94a3b8
+skinparam rectangleBackgroundColor #ffffff
+skinparam diamondBorderColor #c2410c
+skinparam diamondBackgroundColor #fff7ed
+skinparam circleBorderColor #0f172a
+skinparam circleBackgroundColor #fff7cc
+skinparam noteBorderColor #94a3b8
+skinparam noteBackgroundColor #f8fafc
 
 
 
@@ -58,36 +63,34 @@ skinparam CircleBackgroundColor #ffffff
 
 title Order handling
 
-rectangle "Sales" as pool_sales ##f8fafc;line:#64748b {
-  rectangle "Manager" as lane_manager ##ffffff;line:#94a3b8 {
-    circle "Request" as start ##ffffff;line:#16a34a
-    rectangle "Validate order\n<size:10><color:#475569>[User]</color></size>" as check ##f8fafc;line:#334155
-    diamond "Stock?" as decision ##fff7ed;line:#c2410c
+rectangle "Sales company" as pool_sales ##f8fafc;line:#64748b {
+  rectangle "Client" as lane_client ##ffffff;line:#94a3b8 {
+    circle "Request" as start
+    rectangle "Submit request\n[User]" as check #eef4ff
+    diamond "Stock?" as decision
   }
 
-  rectangle "Operations" as lane_ops ##ffffff;line:#94a3b8 {
-    rectangle "Reserve stock\n<size:10><color:#475569>[Service]</color></size>" as reserve ##f8fafc;line:#334155
-    rectangle "Contact customer\n<size:10><color:#475569>[Manual]</color></size>" as contact ##f8fafc;line:#334155
-    circle "Completed" as done ##ffffff;line:#dc2626
+  $alias -[hidden]down- lane_ops
+rectangle "Manager" as lane_ops ##ffffff;line:#94a3b8 {
+    rectangle "Reserve stock\n[Service]" as reserve #eefbf4
+    rectangle "Contact customer\n[Manual]" as contact #fff8e8
+    circle "Completed" as done
   }
 }
 
-start --> check : 
-check --> decision : 
+start -right-> check
+check -right-> decision
 decision -right-> reserve : yes
 decision -down-> contact : no
-reserve --> done : 
-contact --> done : 
+reserve -right-> done
+contact -right-> done
 
 legend right
 |= Element |= Meaning |
-| <back:#ffffff><color:#16a34a>Start</color></back> | Start event |
-| <back:#ffffff><color:#dc2626>End</color></back> | End event |
-| <back:#f8fafc>Task</back> | Activity / task |
-| <back:#eef2ff>Subprocess</back> | Expanded logical step |
-| <back:#fff7ed>Gateway</back> | Decision / split / join |
-| <back:#f8fafc>Pool / Lane</back> | Participant / responsibility area |
-| <color:#2563eb>..></color> | Message flow |
-| <color:#7c3aed>.</color> | Association |
+| Start / End event | Entry or completion point |
+| Task | Unit of work |
+| Gateway | Decision or synchronization |
+| Pool / Lane | Responsibility zone for a role or system |
+| Message flow | Cross-role dotted communication |
 endlegend
 @enduml
