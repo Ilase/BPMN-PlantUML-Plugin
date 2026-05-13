@@ -1,0 +1,29 @@
+@startuml
+!include ../BPMN.puml
+
+BPMN_TITLE("Incident handoff between support roles")
+
+Pool(pool_support, "Support team")
+  Lane(lane_first, "1st line support")
+    StartEvent(created, "Incident created")
+    UserTask(classify, "Classify incident")
+    ExclusiveGateway(escalate, "Escalate?")
+    EndEvent(resolved_fast, "Resolved on 1st line")
+  EndLane()
+
+  Lane(lane_second, "2nd line support")
+    ServiceTask(investigate, "Investigate root cause")
+    ManualTask(fix_issue, "Apply fix")
+    EndEvent(resolved, "Resolved")
+  EndLane()
+EndPool()
+
+Flow_R(created, classify)
+Flow_R(classify, escalate)
+Flow_R(escalate, resolved_fast, "no")
+Flow_D(escalate, investigate, "yes")
+Flow_R(investigate, fix_issue)
+Flow_R(fix_issue, resolved)
+
+MessageFlow_R(classify, investigate, "incident packet")
+@enduml

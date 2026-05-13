@@ -1,0 +1,29 @@
+@startuml
+!include ../BPMN.puml
+
+BPMN_TITLE("Payment collaboration")
+
+Pool(pool_buyer, "Buyer side")
+  Lane(lane_buyer, "Client")
+    StartEvent(order_started, "Place order")
+    UserTask(pay, "Pay invoice")
+    EndEvent(order_finished, "Done")
+  EndLane()
+EndPool()
+
+Pool(pool_shop, "Provider side")
+  Lane(lane_shop, "Manager")
+    IntermediateEvent(invoice, "Invoice issued")
+    ServiceTask(confirm, "Confirm payment")
+  EndLane()
+EndPool()
+
+Flow_R(order_started, pay)
+Flow_R(pay, order_finished)
+Flow_R(invoice, confirm)
+
+MessageFlow_R(pay, confirm, "payment details")
+MessageFlow_L(invoice, pay, "invoice")
+
+BPMN_LEGEND()
+@enduml

@@ -1,0 +1,11 @@
+' BPMN PlantUML library entrypoint.
+' Use directly via local/raw include:
+'   !include BPMN.puml
+' or publish the repository and use:
+'   !include https://your-server.example/BPMN.puml
+
+!if %variable_exists("RELATIVE_INCLUDE")
+!include ./bpmn/BPMN.puml
+!else
+!include bpmn/BPMN.puml
+!endif

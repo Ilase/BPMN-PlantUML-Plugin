@@ -1,0 +1,33 @@
+@startuml
+!include ../BPMN.puml
+
+BPMN_TITLE("Contract approval with responsibility lanes")
+
+Pool(pool_contract, "Contract process")
+  Lane(lane_client, "Client")
+    StartEvent(start, "Request training")
+    UserTask(review_offer, "Review offer")
+    UserTask(sign, "Sign contract")
+    EndEvent(done, "Contract completed")
+  EndLane()
+
+  Lane(lane_manager, "Manager")
+    ManualTask(prepare_offer, "Prepare offer")
+    ExclusiveGateway(needs_change, "Need changes?")
+    ManualTask(update_contract, "Update contract")
+    ServiceTask(register, "Register signed contract")
+  EndLane()
+EndPool()
+
+Flow_D(start, prepare_offer)
+Flow_R(prepare_offer, review_offer)
+Flow_R(review_offer, needs_change)
+Flow_R(needs_change, sign, "no")
+Flow_D(needs_change, update_contract, "yes")
+Flow_L(update_contract, review_offer)
+Flow_D(sign, register)
+Flow_D(register, done)
+
+MessageFlow_R(review_offer, update_contract, "feedback")
+BPMN_LEGEND()
+@enduml

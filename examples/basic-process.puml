@@ -1,0 +1,28 @@
+@startuml
+!include ../BPMN.puml
+
+BPMN_TITLE("Order handling")
+
+Pool(pool_sales, "Sales company")
+  Lane(lane_client, "Client")
+    StartEvent(start, "Request")
+    UserTask(check, "Submit request")
+    ExclusiveGateway(decision, "Stock?")
+  EndLane()
+
+  Lane(lane_ops, "Manager")
+    ServiceTask(reserve, "Reserve stock")
+    ManualTask(contact, "Contact customer")
+    EndEvent(done, "Completed")
+  EndLane()
+EndPool()
+
+Flow_R(start, check)
+Flow_R(check, decision)
+Flow_R(decision, reserve, "yes")
+Flow_D(decision, contact, "no")
+Flow_R(reserve, done)
+Flow_R(contact, done)
+
+BPMN_LEGEND()
+@enduml

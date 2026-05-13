@@ -1,0 +1,93 @@
+@startuml
+
+
+allowmixing
+hide stereotype
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam ArrowColor #475569
+skinparam ArrowFontColor #334155
+skinparam ArrowThickness 1
+skinparam RectangleFontColor #0f172a
+skinparam RectangleBorderColor #0f172a
+skinparam RectangleBackgroundColor #ffffff
+skinparam DiamondFontColor #0f172a
+skinparam DiamondBorderColor #0f172a
+skinparam DiamondBackgroundColor #ffffff
+skinparam CircleFontColor #0f172a
+skinparam CircleBorderColor #0f172a
+skinparam CircleBackgroundColor #ffffff
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+title Order handling
+
+rectangle "Sales" as pool_sales ##f8fafc;line:#64748b {
+  rectangle "Manager" as lane_manager ##ffffff;line:#94a3b8 {
+    circle "Request" as start ##ffffff;line:#16a34a
+    rectangle "Validate order\n<size:10><color:#475569>[User]</color></size>" as check ##f8fafc;line:#334155
+    diamond "Stock?" as decision ##fff7ed;line:#c2410c
+  }
+
+  rectangle "Operations" as lane_ops ##ffffff;line:#94a3b8 {
+    rectangle "Reserve stock\n<size:10><color:#475569>[Service]</color></size>" as reserve ##f8fafc;line:#334155
+    rectangle "Contact customer\n<size:10><color:#475569>[Manual]</color></size>" as contact ##f8fafc;line:#334155
+    circle "Completed" as done ##ffffff;line:#dc2626
+  }
+}
+
+start --> check : 
+check --> decision : 
+decision -right-> reserve : yes
+decision -down-> contact : no
+reserve --> done : 
+contact --> done : 
+
+legend right
+|= Element |= Meaning |
+| <back:#ffffff><color:#16a34a>Start</color></back> | Start event |
+| <back:#ffffff><color:#dc2626>End</color></back> | End event |
+| <back:#f8fafc>Task</back> | Activity / task |
+| <back:#eef2ff>Subprocess</back> | Expanded logical step |
+| <back:#fff7ed>Gateway</back> | Decision / split / join |
+| <back:#f8fafc>Pool / Lane</back> | Participant / responsibility area |
+| <color:#2563eb>..></color> | Message flow |
+| <color:#7c3aed>.</color> | Association |
+endlegend
+@enduml

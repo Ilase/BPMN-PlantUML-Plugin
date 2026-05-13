@@ -1,0 +1,42 @@
+@startuml
+!include ../BPMN.puml
+
+BPMN_TITLE("Employee onboarding across three roles")
+
+Pool(pool_onboarding, "Onboarding")
+  Lane(lane_hr, "HR")
+    StartEvent(start, "Start")
+    ManualTask(prepare_docs, "Prepare\ndocuments")
+    ManualTask(send_welcome, "Send welcome\nletter")
+  EndLane()
+
+  Lane(lane_it, "IT")
+    ServiceTask(create_accounts, "Create\naccounts")
+    ServiceTask(issue_laptop, "Prepare\nlaptop")
+    label "<color:white>Send welcome letter</color>" as it_pad
+  EndLane()
+
+  Lane(lane_manager, "Manager")
+    label "<color:white>Candidate accepted</color>" as manager_pad
+    ManualTask(assign_plan, "Assign onboarding\nplan")
+    EndEvent(finish, "Done")
+  EndLane()
+EndPool()
+
+Flow_R(start, prepare_docs)
+Flow_D(prepare_docs, create_accounts)
+Flow_R(create_accounts, issue_laptop)
+Flow_R(issue_laptop, it_pad)
+Flow_R(manager_pad, assign_plan)
+Flow_D(issue_laptop, send_welcome)
+Flow_D(send_welcome, assign_plan)
+Flow_R(assign_plan, finish)
+
+LaneAlign(start, create_accounts)
+LaneAlign(prepare_docs, issue_laptop)
+LaneAlign(send_welcome, it_pad)
+LaneAlign(create_accounts, manager_pad)
+LaneAlign(issue_laptop, assign_plan)
+LaneAlign(it_pad, finish)
+
+@enduml
