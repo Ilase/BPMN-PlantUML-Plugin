@@ -1,0 +1,21 @@
+@startuml
+!include ../../BPMN.puml
+
+BPMN_TITLE("Stacked lane fixture")
+
+Pool(pool_alpha, "Alpha pool")
+  Lane(lane_first, "First lane")
+    StartEvent(start, "Start")
+    UserTask(task_a, "Validate")
+  EndLane()
+
+  Lane(lane_second, "Second lane")
+    ServiceTask(task_b, "Process")
+    EndEvent(done, "Done")
+  EndLane()
+EndPool()
+
+Flow_R(start, task_a)
+Flow_D(task_a, task_b)
+Flow_R(task_b, done)
+@enduml

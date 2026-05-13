@@ -1,0 +1,78 @@
+@startuml
+!include ../BPMN.puml
+
+BPMN_TITLE("Technical support request handling")
+
+Pool(pool_support, "Technical support")
+  Lane(lane_first_line, "1st line support")
+    label "<color:white>lane 1 head</color>" as lane1_head
+    StartEvent(ticket_opened, "Ticket opened")
+    label "<color:white>intake pad</color>" as intake_pad
+    UserTask(register_ticket, "Register ticket")
+    UserTask(classify_issue, "Classify issue")
+    ExclusiveGateway(can_resolve, "Resolution\npath")
+    ManualTask(send_solution, "Send solution")
+    EndEvent(ticket_closed, "Ticket closed")
+    label "<color:white>lane 1 tail</color>" as lane1_tail
+  EndLane()
+
+  Lane(lane_second_line, "2nd line support")
+    label "<color:white>lane 2 head</color>" as lane2_head
+    ServiceTask(analyze_issue, "Analyze issue")
+    ManualTask(apply_workaround, "Apply workaround")
+    ExclusiveGateway(needs_third_line, "Escalation\npath")
+    ServiceTask(document_fix, "Document solution")
+    label "<color:white>lane 2 tail</color>" as lane2_tail
+  EndLane()
+
+  Lane(lane_third_line, "3rd line support")
+    label "<color:white>lane 3 head</color>" as lane3_head
+    ServiceTask(deep_investigation, "Deep investigation")
+    ManualTask(approve_fix, "Approve final fix")
+    ServiceTask(return_solution, "Return solution")
+    label "<color:white>lane 3 tail</color>" as lane3_tail
+  EndLane()
+EndPool()
+
+Flow_R(ticket_opened, intake_pad)
+Flow_R(intake_pad, register_ticket)
+Flow_R(register_ticket, classify_issue)
+Flow_R(classify_issue, can_resolve)
+Flow_R(can_resolve, send_solution, "solve on 1st line")
+Flow_D(can_resolve, analyze_issue, "escalate to 2nd line")
+
+Flow_R(analyze_issue, apply_workaround)
+Flow_R(apply_workaround, needs_third_line)
+Flow_R(needs_third_line, document_fix, "workaround is enough")
+Flow_D(needs_third_line, deep_investigation, "escalate to 3rd line")
+
+Flow_R(deep_investigation, approve_fix)
+Flow_R(approve_fix, return_solution)
+Flow_U(return_solution, document_fix)
+Flow_U(document_fix, send_solution)
+
+Flow_R(send_solution, ticket_closed)
+
+LaneAlign(ticket_opened, analyze_issue)
+LaneAlign(analyze_issue, deep_investigation)
+LaneAlign(intake_pad, apply_workaround)
+LaneAlign(register_ticket, apply_workaround)
+LaneAlign(classify_issue, needs_third_line)
+LaneAlign(can_resolve, deep_investigation)
+LaneAlign(send_solution, document_fix)
+LaneAlign(ticket_closed, return_solution)
+LaneAlign(lane1_head, lane2_head)
+LaneAlign(lane2_head, lane3_head)
+LaneAlign(lane1_tail, lane2_tail)
+LaneAlign(lane2_tail, lane3_tail)
+
+lane1_head -[hidden]right- ticket_opened
+lane2_head -[hidden]right- analyze_issue
+lane3_head -[hidden]right- deep_investigation
+
+ticket_closed -[hidden]right- lane1_tail
+document_fix -[hidden]right- lane2_tail
+return_solution -[hidden]right- lane3_tail
+
+MessageFlow(analyze_issue, deep_investigation, "escalation package")
+@enduml

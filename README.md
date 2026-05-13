@@ -66,6 +66,14 @@ For diagrams with responsibility lanes:
 - use `Flow_D(...)`, `MessageFlow(...)`, or related helpers for transitions between lanes.
 - if a lane-based diagram starts drifting horizontally, use `LaneAlign(upper, lower)` to pin related elements into the same visual column.
 
+If you need lane bands to visually touch each other in exported SVG, render first and then run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\compact-lanes.ps1 -InputSvg .\diagram.svg
+```
+
+This post-processes direct `Lane` sections inside each `Pool` and extends their SVG bounds so adjacent lane backgrounds share a common border with no visual gap.
+
 ## Public API
 
 ### Events
@@ -139,8 +147,14 @@ Important limitations of the current implementation:
 .
 ├── BPMN.puml
 ├── README.md
+├── scripts/
+│   └── compact-lanes.ps1
 ├── bpmn/
 │   └── BPMN.puml
+├── tests/
+│   ├── fixtures/
+│   │   └── stacked-lanes.puml
+│   └── run-lane-tests.ps1
 └── examples/
     ├── basic-process.puml
     ├── collaboration.puml
